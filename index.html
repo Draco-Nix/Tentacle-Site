@@ -4,304 +4,263 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#050505">
-  <meta name="description" content="TentaclesMC is a performance-first Minecraft Bedrock server software project, built with Go and Python.">
-  <title>TentaclesMC — Performance, without compromise.</title>
+  <meta name="description" content="TentaclesMC is performance-first Minecraft Bedrock server software, built with a Go core and Python tooling.">
+  <title>TentaclesMC — Bedrock, re-engineered.</title>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #050505;
-      --panel: #0b0b0b;
-      --panel-2: #101010;
-      --line: rgba(255,255,255,.11);
-      --muted: #929292;
-      --text: #f5f5f5;
-      --white: #fff;
-      --glow: rgba(255,255,255,.18);
-      --max: 1160px;
+      --bg:#050505; --panel:#0b0b0b; --panel2:#111; --text:#f5f5f5;
+      --muted:#969696; --faint:#5e5e5e; --line:rgba(255,255,255,.12);
+      --glow:rgba(255,255,255,.16); --max:1160px;
     }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0; background: var(--bg); color: var(--text);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      line-height: 1.6; overflow-x: hidden;
-    }
-    body::before {
-      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
-      background:
-        radial-gradient(ellipse at 50% 8%, rgba(255,255,255,.09), transparent 38%),
-        radial-gradient(ellipse at 85% 55%, rgba(255,255,255,.035), transparent 30%),
-        linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
-      background-size: auto, auto, 52px 52px, 52px 52px;
-      mask-image: linear-gradient(to bottom, black, transparent 78%);
-    }
-    a { color: inherit; text-decoration: none; }
-    button, a { -webkit-tap-highlight-color: transparent; }
-    .wrap { width: min(var(--max), calc(100% - 44px)); margin: auto; }
-    .nav {
-      position: sticky; top: 0; z-index: 20; border-bottom: 1px solid rgba(255,255,255,.07);
-      background: rgba(5,5,5,.76); backdrop-filter: blur(18px);
-    }
-    .nav-inner { height: 72px; display: flex; align-items: center; justify-content: space-between; }
-    .brand { display: flex; gap: 11px; align-items: center; font-weight: 750; letter-spacing: -.04em; }
-    .mark {
-      width: 31px; height: 31px; display: grid; place-items: center; border: 1px solid #777;
-      border-radius: 9px; box-shadow: 0 0 22px rgba(255,255,255,.12), inset 0 0 12px rgba(255,255,255,.08);
-      font-size: 15px; font-weight: 900;
-    }
-    .brand span { font-size: 17px; }
-    .brand small { color: #777; font-weight: 500; letter-spacing: .08em; margin-left: 3px; }
-    .links { display: flex; align-items: center; gap: 28px; color: #a5a5a5; font-size: 13px; }
-    .links a:hover { color: white; }
-    .nav-cta, .button {
-      border: 1px solid rgba(255,255,255,.26); border-radius: 7px; padding: 10px 15px;
-      color: white; background: rgba(255,255,255,.06); font-size: 13px; font-weight: 650;
-      transition: .25s ease; cursor: pointer;
-    }
-    .nav-cta:hover, .button:hover { background: white; color: black; box-shadow: 0 0 25px rgba(255,255,255,.22); }
-    .hero { min-height: 690px; display: grid; place-items: center; text-align: center; position: relative; padding: 105px 0 110px; }
-    .hero::after {
-      content: ""; position: absolute; width: min(850px, 95vw); height: 420px; top: 110px; left: 50%;
-      transform: translateX(-50%); pointer-events: none; z-index: -1;
-      background: radial-gradient(ellipse, rgba(255,255,255,.11), transparent 68%);
-      filter: blur(35px); animation: breathe 5s ease-in-out infinite alternate;
-    }
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 9px; border: 1px solid var(--line);
-      border-radius: 99px; padding: 6px 12px; color: #bdbdbd; font-size: 11px;
-      letter-spacing: .13em; text-transform: uppercase; background: rgba(255,255,255,.035);
-    }
-    .dot { width: 6px; height: 6px; border-radius: 50%; background: #ddd; box-shadow: 0 0 12px white; }
-    h1 { font-size: clamp(55px, 10vw, 112px); line-height: .94; letter-spacing: -.085em; margin: 30px 0 23px; font-weight: 820; }
-    .gradient { color: transparent; background: linear-gradient(180deg, #fff 15%, #858585 100%); background-clip: text; }
-    .hero p { color: #a3a3a3; max-width: 650px; margin: 0 auto; font-size: clamp(15px, 2vw, 18px); }
-    .hero-actions { display: flex; justify-content: center; gap: 12px; margin-top: 34px; flex-wrap: wrap; }
-    .button.primary { background: white; color: black; border-color: white; }
-    .button.primary:hover { background: #d8d8d8; }
-    .button.secondary { background: rgba(255,255,255,.035); }
-    .hero-note { color: #626262; font-size: 11px; margin-top: 24px; letter-spacing: .05em; }
-    .orbital {
-      position: absolute; width: min(620px, 90vw); height: 260px; left: 50%; bottom: 48px;
-      transform: translateX(-50%); opacity: .28; pointer-events: none;
-      border: 1px solid rgba(255,255,255,.12); border-radius: 50%;
-      transform: translateX(-50%) perspective(500px) rotateX(68deg);
-      box-shadow: 0 0 60px rgba(255,255,255,.08), inset 0 0 60px rgba(255,255,255,.04);
-    }
-    .orbital::before, .orbital::after { content:""; position:absolute; inset: 23px 55px; border:1px solid rgba(255,255,255,.13); border-radius:50%; }
-    .orbital::after { inset: 49px 110px; }
-    section { padding: 100px 0; }
-    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 30px; margin-bottom: 35px; }
-    .kicker { color: #777; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; }
-    h2 { font-size: clamp(32px, 5vw, 52px); letter-spacing: -.065em; line-height: 1.05; margin: 10px 0 0; }
-    .section-head p { max-width: 390px; color: var(--muted); font-size: 14px; margin: 0; }
-    .manifesto { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: linear-gradient(110deg, rgba(255,255,255,.035), transparent 60%); }
-    .manifesto-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 80px; align-items: center; }
-    .manifesto-copy { color: #aaa; font-size: 17px; max-width: 560px; }
-    .manifesto-copy strong { color: white; font-weight: 650; }
-    .quote { font-size: clamp(25px, 3.5vw, 39px); line-height: 1.18; letter-spacing: -.05em; color: #eee; }
-    .quote span { color: #777; }
-    .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; }
-    .card {
-      min-height: 205px; border: 1px solid var(--line); border-radius: 11px; padding: 22px;
-      background: linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.012));
-      transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;
-    }
-    .card:hover { transform: translateY(-5px); border-color: rgba(255,255,255,.35); box-shadow: 0 12px 45px rgba(255,255,255,.045); }
-    .icon {
-      width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid #383838;
-      border-radius: 9px; color: #eee; margin-bottom: 24px; font-size: 16px;
-      box-shadow: 0 0 20px rgba(255,255,255,.045);
-    }
-    .card h3 { font-size: 15px; margin: 0 0 8px; letter-spacing: -.02em; }
-    .card p { color: #858585; font-size: 12px; margin: 0; line-height: 1.65; }
-    .stack { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
-    .stack-card { border: 1px solid var(--line); border-radius: 11px; background: var(--panel); padding: 27px; }
-    .stack-card .lang { font-size: 28px; font-weight: 800; letter-spacing: -.06em; margin: 0 0 5px; }
-    .stack-card p { color: #888; font-size: 13px; margin: 0; }
-    .stack-card small { display: block; margin-top: 25px; color: #555; letter-spacing: .12em; text-transform: uppercase; font-size: 9px; }
-    .roadmap { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-    .roadmap-row { display: grid; grid-template-columns: 150px 1fr auto; gap: 20px; align-items: center; padding: 19px 22px; border-bottom: 1px solid var(--line); }
-    .roadmap-row:last-child { border: 0; }
-    .roadmap-row strong { font-size: 13px; }
-    .roadmap-row span { color: #858585; font-size: 12px; }
-    .status { font-size: 9px !important; letter-spacing: .1em; text-transform: uppercase; border: 1px solid #333; border-radius: 99px; padding: 5px 9px; color: #aaa !important; white-space: nowrap; }
-    .faq { max-width: 820px; margin: auto; border-top: 1px solid var(--line); }
-    details { border-bottom: 1px solid var(--line); padding: 20px 0; }
-    summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 20px; font-size: 14px; font-weight: 650; }
-    summary::-webkit-details-marker { display: none; }
-    summary::after { content: "+"; color: #777; font-size: 20px; line-height: 1; }
-    details[open] summary::after { content: "−"; color: white; }
-    details p { color: #929292; font-size: 13px; max-width: 680px; margin: 13px 0 0; }
-    .cta { text-align: center; border: 1px solid var(--line); border-radius: 15px; padding: 70px 25px; background: radial-gradient(ellipse at 50% 100%, rgba(255,255,255,.09), transparent 65%), #090909; }
-    .cta p { color: #929292; max-width: 500px; margin: 15px auto 25px; font-size: 14px; }
-    footer { padding: 28px 0 38px; border-top: 1px solid var(--line); color: #656565; font-size: 11px; }
-    .foot { display: flex; justify-content: space-between; gap: 20px; align-items: center; }
-    .foot-links { display: flex; gap: 20px; }
-    .foot a:hover { color: white; }
-    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .75s ease, transform .75s cubic-bezier(.2,.7,.2,1); }
-    .reveal.visible { opacity: 1; transform: none; }
-    .scanline { position: fixed; inset: 0; pointer-events: none; z-index: 10; opacity: .025; background: repeating-linear-gradient(to bottom, transparent 0 3px, white 4px); }
-    @keyframes breathe { from { opacity: .55; transform: translateX(-50%) scale(.9); } to { opacity: 1; transform: translateX(-50%) scale(1.08); } }
-    @media (max-width: 850px) {
-      .links { gap: 15px; } .links a:not(.nav-cta) { display: none; }
-      .cards { grid-template-columns: repeat(2, 1fr); }
-      .manifesto-grid { grid-template-columns: 1fr; gap: 30px; }
-      .section-head { display: block; } .section-head p { margin-top: 15px; }
-    }
-    @media (max-width: 560px) {
-      .wrap { width: min(var(--max), calc(100% - 30px)); }
-      .nav-inner { height: 64px; } .brand small { display: none; }
-      .hero { min-height: 620px; padding: 85px 0 100px; }
-      .hero p { font-size: 15px; }
-      section { padding: 72px 0; }
-      .cards, .stack { grid-template-columns: 1fr; }
-      .card { min-height: 175px; }
-      .roadmap-row { grid-template-columns: 1fr auto; gap: 5px 12px; }
-      .roadmap-row span:not(.status) { grid-column: 1 / -1; grid-row: 2; }
-      .status { grid-column: 2; grid-row: 1; }
-      .foot { align-items: flex-start; flex-direction: column; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
-      .reveal { opacity: 1; transform: none; }
-    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6;overflow-x:hidden}
+    body.menu-open{overflow:hidden}
+    a{color:inherit;text-decoration:none}
+    button{font:inherit}
+    ::selection{background:#eee;color:#050505}
+    #fx-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-3;pointer-events:none;opacity:.65}
+    .ambient{position:fixed;inset:-20%;z-index:-2;pointer-events:none;background:radial-gradient(ellipse at var(--mx,50%) var(--my,35%),rgba(255,255,255,.075),transparent 23%),radial-gradient(ellipse at 75% 12%,rgba(255,255,255,.055),transparent 26%),radial-gradient(ellipse at 10% 80%,rgba(255,255,255,.035),transparent 28%);filter:blur(35px);transition:background .25s ease}
+    .grid-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);background-size:58px 58px;mask-image:linear-gradient(to bottom,black,transparent 85%);opacity:.45}
+    .noise{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+    .wrap{width:min(var(--max),calc(100% - 48px));margin:auto}
+    .topbar{height:76px;position:fixed;inset:0 0 auto;z-index:40;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(5,5,5,.62);backdrop-filter:blur(20px);transition:background .3s,border-color .3s}
+    .topbar.scrolled{background:rgba(5,5,5,.9);border-color:rgba(255,255,255,.14)}
+    .top-inner{height:100%;display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:820;letter-spacing:-.055em}
+    .brand-mark{height:34px;width:34px;border:1px solid #777;border-radius:9px;display:grid;place-items:center;font-size:17px;font-weight:900;box-shadow:0 0 24px rgba(255,255,255,.13),inset 0 0 13px rgba(255,255,255,.09);position:relative;overflow:hidden}
+    .brand-mark:after{content:"";position:absolute;width:150%;height:1px;background:#fff;box-shadow:0 0 12px white;transform:rotate(-45deg);animation:mark-scan 4s ease-in-out infinite}
+    .brand-name{font-size:16px}.brand-name span{color:#777;font-weight:550;letter-spacing:.06em;font-size:11px;margin-left:4px}
+    .top-right{display:flex;align-items:center;gap:18px}
+    .top-caption{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#777}
+    .menu-button{height:44px;width:48px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.035);display:grid;place-content:center;gap:5px;cursor:pointer;transition:.3s;position:relative;z-index:52}
+    .menu-button:hover{border-color:#aaa;box-shadow:0 0 24px rgba(255,255,255,.12);background:rgba(255,255,255,.08)}
+    .menu-button span{width:17px;height:1px;background:#eee;display:block;transition:transform .35s cubic-bezier(.2,.8,.2,1),width .3s,opacity .2s}
+    .menu-button span:nth-child(2){width:12px;margin-left:5px}
+    .menu-button[aria-expanded="true"] span:first-child{transform:translateY(6px) rotate(45deg)}
+    .menu-button[aria-expanded="true"] span:nth-child(2){opacity:0;width:17px}
+    .menu-button[aria-expanded="true"] span:last-child{transform:translateY(-6px) rotate(-45deg)}
+    .menu-overlay{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.76);backdrop-filter:blur(0);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s,backdrop-filter .35s}
+    .menu-overlay.open{opacity:1;visibility:visible;backdrop-filter:blur(14px)}
+    .menu-panel{position:absolute;right:0;top:0;height:100%;width:min(560px,100%);padding:118px 48px 42px;background:linear-gradient(145deg,rgba(20,20,20,.98),rgba(5,5,5,.99));border-left:1px solid var(--line);transform:translateX(45px);transition:transform .45s cubic-bezier(.2,.8,.2,1);overflow:auto}
+    .menu-overlay.open .menu-panel{transform:translateX(0)}
+    .menu-kicker{color:#777;font-size:10px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:24px}
+    .menu-link{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.09);font-size:clamp(23px,4vw,35px);font-weight:720;letter-spacing:-.06em;color:#aaa;transition:color .25s,padding .25s,text-shadow .25s}
+    .menu-link span{font-size:11px;font-weight:500;letter-spacing:.1em;color:#555}
+    .menu-link:hover,.menu-link.active{color:#fff;padding-left:10px;text-shadow:0 0 24px rgba(255,255,255,.35)}
+    .menu-footer{margin-top:32px;color:#666;font-size:12px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+    main{padding-top:76px;min-height:calc(100vh - 100px)}
+    .page{display:none;min-height:calc(100vh - 160px);padding:86px 0 100px;animation:page-in .65s cubic-bezier(.16,1,.3,1) both}
+    .page.active{display:block}
+    .page.home{padding-top:0}
+    .hero{min-height:calc(100vh - 76px);display:grid;place-items:center;text-align:center;position:relative;padding:90px 0 100px;isolation:isolate}
+    .hero:before{content:"";position:absolute;z-index:-1;width:min(850px,95vw);height:500px;left:50%;top:7%;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(255,255,255,.12),transparent 67%);filter:blur(35px);animation:hero-breathe 7s ease-in-out infinite alternate}
+    .eyebrow{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:99px;padding:7px 13px;color:#bdbdbd;font-size:10px;letter-spacing:.16em;text-transform:uppercase;background:rgba(255,255,255,.035);box-shadow:0 0 35px rgba(255,255,255,.035);animation:rise-in .9s .05s both}
+    .pulse-dot{width:6px;height:6px;background:#eee;border-radius:50%;box-shadow:0 0 8px #fff,0 0 18px #fff;animation:pulse 2s infinite}
+    h1{font-size:clamp(57px,11vw,124px);line-height:.87;letter-spacing:-.095em;margin:34px 0 26px;font-weight:850;animation:rise-in .95s .13s both}
+    .silver{color:transparent;background:linear-gradient(180deg,#fff 8%,#bcbcbc 56%,#5e5e5e 100%);background-clip:text;-webkit-background-clip:text;text-shadow:0 0 60px rgba(255,255,255,.12)}
+    .hero-copy{max-width:680px;margin:0 auto;color:#a0a0a0;font-size:clamp(15px,2vw,18px);animation:rise-in .95s .22s both}
+    .hero-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:34px;animation:rise-in .95s .3s both}
+    .btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:12px 18px;border:1px solid rgba(255,255,255,.3);border-radius:7px;background:rgba(255,255,255,.035);font-size:12px;font-weight:700;letter-spacing:.015em;transition:transform .3s,border-color .3s,background .3s,color .3s,box-shadow .3s;overflow:hidden}
+    .btn:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.22),transparent 80%);transform:translateX(-130%);transition:transform .65s}
+    .btn:hover{transform:translateY(-3px);border-color:#fff;box-shadow:0 8px 32px rgba(255,255,255,.12),0 0 25px rgba(255,255,255,.07)}
+    .btn:hover:before{transform:translateX(130%)}
+    .btn.primary{color:#050505;background:#f2f2f2;border-color:#fff}.btn.primary:hover{background:#fff;box-shadow:0 8px 38px rgba(255,255,255,.25)}
+    .hero-meta{margin-top:26px;color:#666;font-size:9px;letter-spacing:.2em;text-transform:uppercase;animation:rise-in 1s .38s both}
+    .orbit{position:absolute;bottom:10px;left:50%;width:min(650px,90vw);height:150px;transform:translateX(-50%) perspective(480px) rotateX(67deg);border:1px solid rgba(255,255,255,.14);border-radius:50%;box-shadow:0 0 70px rgba(255,255,255,.075),inset 0 0 45px rgba(255,255,255,.05);pointer-events:none;animation:orbit-glow 5s ease-in-out infinite alternate}
+    .orbit:before,.orbit:after{content:"";position:absolute;inset:18px 55px;border:1px solid rgba(255,255,255,.13);border-radius:50%}.orbit:after{inset:38px 112px}
+    .scroll-hint{position:absolute;bottom:25px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:#666;display:flex;align-items:center;gap:9px}
+    .scroll-hint:before{content:"";width:28px;height:1px;background:#666}
+    .page-head{max-width:800px;margin:0 auto 48px;text-align:center}
+    .kicker{color:#777;font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:750}
+    h2{font-size:clamp(37px,6vw,66px);line-height:.98;letter-spacing:-.075em;margin:15px 0 20px;font-weight:800}
+    .page-intro{max-width:660px;margin:0 auto;color:#999;font-size:15px}
+    .content-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+    .feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+    .card{position:relative;min-height:190px;padding:24px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,rgba(255,255,255,.05),rgba(255,255,255,.012));overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s,box-shadow .35s,background .35s}
+    .card:before{content:"";position:absolute;width:170px;height:170px;right:-90px;top:-100px;border-radius:50%;background:rgba(255,255,255,.10);filter:blur(35px);opacity:0;transition:opacity .35s}
+    .card:after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(255,255,255,.35),transparent 42%,rgba(255,255,255,.08));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.35}
+    .card:hover{transform:translateY(-6px);border-color:rgba(255,255,255,.37);box-shadow:0 16px 50px rgba(0,0,0,.5),0 0 30px rgba(255,255,255,.055);background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018))}
+    .card:hover:before{opacity:1}
+    .icon{width:37px;height:37px;border:1px solid #3a3a3a;border-radius:9px;display:grid;place-items:center;margin-bottom:22px;color:#eee;font-size:16px;box-shadow:inset 0 0 12px rgba(255,255,255,.04),0 0 20px rgba(255,255,255,.04)}
+    .card h3{font-size:15px;letter-spacing:-.025em;margin:0 0 8px}.card p{color:#898989;font-size:12px;margin:0;line-height:1.7}
+    .note{margin-top:20px;color:#686868;font-size:11px;text-align:center}
+    .statement{border:1px solid var(--line);border-radius:14px;padding:clamp(28px,5vw,56px);background:radial-gradient(ellipse at 90% 10%,rgba(255,255,255,.075),transparent 35%),rgba(255,255,255,.018);position:relative;overflow:hidden}
+    .statement:after{content:"T";position:absolute;right:4%;bottom:-38%;font-size:clamp(180px,34vw,390px);font-weight:900;line-height:1;color:rgba(255,255,255,.025);letter-spacing:-.12em;pointer-events:none}
+    .statement blockquote{position:relative;z-index:1;margin:0;max-width:850px;font-size:clamp(27px,4.7vw,54px);font-weight:750;line-height:1.13;letter-spacing:-.06em}
+    .statement blockquote span{color:#777}
+    .statement p{position:relative;z-index:1;max-width:700px;color:#999;font-size:14px;margin:25px 0 0}
+    .principles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+    .principle{padding:20px;border-top:1px solid #555;background:linear-gradient(180deg,rgba(255,255,255,.035),transparent)}
+    .principle b{font-size:12px;display:block;margin-bottom:7px}.principle span{font-size:11px;color:#828282}
+    .stack-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .stack-card{border:1px solid var(--line);border-radius:13px;padding:30px;background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.012));position:relative;overflow:hidden;transition:.35s}
+    .stack-card:hover{border-color:#777;box-shadow:0 0 45px rgba(255,255,255,.06);transform:translateY(-4px)}
+    .stack-card .lang{font-size:38px;font-weight:850;letter-spacing:-.08em}.stack-card p{font-size:13px;color:#999;max-width:400px}.stack-card small{font-size:9px;color:#666;letter-spacing:.17em;text-transform:uppercase;display:block;margin-top:32px}
+    .stack-card.core{background:radial-gradient(ellipse at 90% 0,rgba(255,255,255,.12),transparent 45%),#0a0a0a}
+    .stack-arrow{text-align:center;color:#686868;font-size:11px;letter-spacing:.15em;text-transform:uppercase;margin:16px 0}
+    .roadmap{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+    .roadmap-row{display:grid;grid-template-columns:170px 1fr auto;gap:18px;align-items:center;padding:20px 22px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.012);transition:background .25s,padding .25s}
+    .roadmap-row:hover{background:rgba(255,255,255,.045);padding-left:28px}.roadmap-row:last-child{border:0}.roadmap-row strong{font-size:13px}.roadmap-row span{font-size:12px;color:#858585}.status{font-size:9px!important;letter-spacing:.1em;text-transform:uppercase;border:1px solid #383838;border-radius:99px;padding:5px 9px;color:#aaa!important;white-space:nowrap}
+    .faq{max-width:850px;margin:auto;border-top:1px solid var(--line)}
+    details{border-bottom:1px solid var(--line);padding:20px 2px}summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:18px;font-size:14px;font-weight:650}summary::-webkit-details-marker{display:none}summary:after{content:"+";font-size:20px;color:#777;line-height:1;transition:transform .25s}details[open] summary:after{content:"−";color:#fff;transform:rotate(180deg)}details p{color:#929292;font-size:13px;max-width:720px;margin:13px 0 0;animation:rise-in .3s both}
+    .cta{margin-top:50px;text-align:center;border:1px solid var(--line);border-radius:14px;padding:55px 20px;background:radial-gradient(ellipse at 50% 110%,rgba(255,255,255,.11),transparent 65%),#090909}
+    .cta p{max-width:500px;margin:14px auto 24px;color:#929292;font-size:13px}
+    .pager{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:55px;padding-top:18px;color:#777;font-size:11px}
+    .pager button{border:0;background:none;color:#bbb;cursor:pointer;padding:8px 0;transition:color .2s}.pager button:hover{color:#fff}
+    footer{border-top:1px solid rgba(255,255,255,.08);padding:25px 0 32px;color:#666;font-size:11px}
+    .foot{display:flex;justify-content:space-between;align-items:center;gap:18px}.foot-links{display:flex;gap:20px}.foot a:hover{color:white}
+    .toast{position:fixed;left:50%;bottom:25px;z-index:60;transform:translate(-50%,20px);opacity:0;pointer-events:none;border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:#111;color:#ddd;font-size:11px;box-shadow:0 10px 35px #000;transition:.3s}.toast.show{opacity:1;transform:translate(-50%,0)}
+    @keyframes page-in{from{opacity:0;transform:translateY(13px);filter:blur(5px)}to{opacity:1;transform:none;filter:blur(0)}}
+    @keyframes rise-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+    @keyframes hero-breathe{from{opacity:.45;scale:.9}to{opacity:1;scale:1.08}}
+    @keyframes pulse{0%,100%{opacity:.55;box-shadow:0 0 6px #fff}50%{opacity:1;box-shadow:0 0 15px #fff,0 0 28px #fff}}
+    @keyframes orbit-glow{from{box-shadow:0 0 35px rgba(255,255,255,.04),inset 0 0 25px rgba(255,255,255,.03)}to{box-shadow:0 0 85px rgba(255,255,255,.1),inset 0 0 60px rgba(255,255,255,.08)}}
+    @keyframes mark-scan{0%,15%{transform:translate(-50px,50px) rotate(-45deg);opacity:0}40%,70%{opacity:.85}100%{transform:translate(50px,-50px) rotate(-45deg);opacity:0}}
+    @media(max-width:850px){.feature-grid{grid-template-columns:repeat(2,1fr)}.principles{grid-template-columns:1fr}.top-caption{display:none}}
+    @media(max-width:580px){.wrap{width:calc(100% - 32px)}.topbar{height:67px}.menu-panel{padding:105px 25px 35px}main{padding-top:67px}.page{padding:66px 0 75px;min-height:calc(100vh - 130px)}.hero{min-height:calc(100vh - 67px);padding:75px 0 95px}.hero-meta{font-size:8px;letter-spacing:.12em}.feature-grid,.content-grid,.stack-grid{grid-template-columns:1fr}.card{min-height:160px}.roadmap-row{grid-template-columns:1fr auto;gap:7px 12px;padding:17px}.roadmap-row span:not(.status){grid-column:1/-1;grid-row:2}.status{grid-column:2;grid-row:1}.foot{align-items:flex-start;flex-direction:column}.orbit{height:110px}.pager{margin-top:38px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#fx-canvas{display:none}}
   </style>
 </head>
 <body>
-  <div class="scanline" aria-hidden="true"></div>
-  <header class="nav">
-    <div class="wrap nav-inner">
-      <a class="brand" href="#top" aria-label="TentaclesMC home">
-        <div class="mark">T</div><span>TENTACLES<small>MC</small></span>
-      </a>
-      <nav class="links" aria-label="Main navigation">
-        <a href="#philosophy">Philosophy</a><a href="#features">Features</a><a href="#technology">Technology</a><a href="#faq">FAQ</a>
-        <!-- Replace # with your real repository URL -->
-        <a class="nav-cta" href="https://github.com/" target="_blank" rel="noreferrer">GitHub ↗</a>
-      </nav>
-    </div>
-  </header>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas><div class="ambient" aria-hidden="true"></div><div class="grid-bg" aria-hidden="true"></div><div class="noise" aria-hidden="true"></div>
+  <header class="topbar" id="topbar"><div class="wrap top-inner">
+    <a class="brand" href="#home" aria-label="TentaclesMC home"><div class="brand-mark">T</div><div class="brand-name">TENTACLES<span>MC</span></div></a>
+    <div class="top-right"><div class="top-caption">Bedrock, re-engineered.</div><button class="menu-button" id="menuButton" aria-label="Open navigation menu" aria-expanded="false" aria-controls="menuOverlay"><span></span><span></span><span></span></button></div>
+  </div></header>
+  <div class="menu-overlay" id="menuOverlay" aria-hidden="true">
+    <nav class="menu-panel" aria-label="Site navigation">
+      <div class="menu-kicker">Navigate / TentaclesMC</div>
+      <a class="menu-link active" href="#home" data-page="home">Overview <span>01</span></a>
+      <a class="menu-link" href="#philosophy" data-page="philosophy">Philosophy <span>02</span></a>
+      <a class="menu-link" href="#features" data-page="features">Capabilities <span>03</span></a>
+      <a class="menu-link" href="#architecture" data-page="architecture">Architecture <span>04</span></a>
+      <a class="menu-link" href="#roadmap" data-page="roadmap">Roadmap <span>05</span></a>
+      <a class="menu-link" href="#faq" data-page="faq">FAQ <span>06</span></a>
+      <div class="menu-footer"><span>PERFORMANCE FIRST</span><span>GO / PYTHON</span></div>
+    </nav>
+  </div>
 
-  <main id="top">
-    <section class="hero">
-      <div class="wrap">
-        <div class="eyebrow"><span class="dot"></span> Rethinking Bedrock server software</div>
-        <h1><span class="gradient">TENTACLES</span><br>MC<span style="color:#777">.</span></h1>
-        <p>A performance-first Minecraft Bedrock server software project. Built around a simple idea: get as close to the experience as it matters, then make the server fast, scalable, and efficient.</p>
-        <div class="hero-actions">
-          <a class="button primary" href="#philosophy">Explore the project ↓</a>
-          <a class="button secondary" href="#technology">Built with Go + Python</a>
-        </div>
-        <div class="hero-note">PERFORMANCE FIRST · SCALABILITY BY DESIGN · BEDROCK INSPIRED</div>
-      </div>
-      <div class="orbital" aria-hidden="true"></div>
+  <main>
+    <section class="page home active" id="page-home" data-title="Overview">
+      <div class="hero"><div class="wrap">
+        <div class="eyebrow"><span class="pulse-dot"></span> Rethinking Bedrock server software</div>
+        <h1><span class="silver">TENTACLES</span><br>MC<span style="color:#777">.</span></h1>
+        <p class="hero-copy">A performance-first Minecraft Bedrock server software project. A close resemblance to the experience, with engineering choices that put speed and scalability first.</p>
+        <div class="hero-actions"><a class="btn primary" href="#features" data-go="features">Explore capabilities <span>↗</span></a><a class="btn" href="#architecture" data-go="architecture">Inside the architecture <span>→</span></a></div>
+        <div class="hero-meta">GO DEEP CORE&nbsp; · &nbsp;PYTHON ECOSYSTEM&nbsp; · &nbsp;BEDROCK FOCUSED</div>
+      </div><div class="orbit" aria-hidden="true"></div><div class="scroll-hint">Explore the project</div></div>
     </section>
 
-    <section class="manifesto" id="philosophy">
-      <div class="wrap manifesto-grid">
-        <div class="reveal">
-          <div class="kicker">01 / The philosophy</div>
-          <h2>Not parity<br>at any cost.</h2>
-        </div>
-        <div class="reveal">
-          <div class="quote">“A close Bedrock resemblance. <span>Performance comes first.</span>”</div>
-          <p class="manifesto-copy">TentaclesMC isn't chasing a perfect 1:1 recreation if the cost is unnecessary complexity or poor performance. The goal is to preserve the parts of the Bedrock experience that matter while making deliberate engineering trade-offs for speed and scalability.</p>
-        </div>
+    <section class="page" id="page-philosophy" data-title="Philosophy">
+      <div class="wrap">
+        <div class="page-head"><div class="kicker">02 / Project philosophy</div><h2>Close to Bedrock.<br><span class="silver">Free to optimize.</span></h2><p class="page-intro">TentaclesMC chooses practical resemblance over strict 1:1 parity. The aim is to preserve the feel and behaviour that matter, without treating every original implementation detail as untouchable.</p></div>
+        <div class="statement"><blockquote>“Compatibility matters.<br><span>Performance comes first.</span>”</blockquote><p>Some mechanics may be adjusted when doing so creates meaningful performance or scalability benefits. The project also aims to give plugin developers room to build beyond the constraints of a rigid vanilla recreation.</p></div>
+        <div class="principles"><div class="principle"><b>01 / Pragmatic compatibility</b><span>Closely resemble Bedrock gameplay without promising perfect parity.</span></div><div class="principle"><b>02 / Intentional trade-offs</b><span>Mechanics can change when performance makes the case.</span></div><div class="principle"><b>03 / Developer flexibility</b><span>Make space for custom behaviour and extensible server experiences.</span></div></div>
+        <div class="pager"><button data-prev="home">← Overview</button><button data-next="features">Capabilities →</button></div>
       </div>
     </section>
 
-    <section id="features">
+    <section class="page" id="page-features" data-title="Capabilities">
       <div class="wrap">
-        <div class="section-head reveal">
-          <div><div class="kicker">02 / Engineering priorities</div><h2>Built to move<br>more with less.</h2></div>
-          <p>These are the project's intended strengths. Exact implementation details and availability can be added as the project develops.</p>
+        <div class="page-head"><div class="kicker">03 / Engineering priorities</div><h2>Built to handle<br><span class="silver">the heavy lifting.</span></h2><p class="page-intro">These are the six performance dimensions guiding development. They describe project priorities, not published benchmark claims or guarantees.</p></div>
+        <div class="feature-grid">
+          <article class="card"><div class="icon">↯</div><h3>Low CPU overhead</h3><p>Keep runtime work efficient and avoid wasting compute on unnecessary overhead.</p></article>
+          <article class="card"><div class="icon">◌</div><h3>Memory efficiency</h3><p>Be deliberate about allocations, retained state and memory use as workloads grow.</p></article>
+          <article class="card"><div class="icon">◎</div><h3>High player counts</h3><p>Design for larger concurrent populations, not only small test servers.</p></article>
+          <article class="card"><div class="icon">◇</div><h3>Entity scale</h3><p>Keep entity-heavy worlds in mind when shaping simulation and update systems.</p></article>
+          <article class="card"><div class="icon">▦</div><h3>Efficient chunk loading</h3><p>Make world data and chunk work a first-class performance concern.</p></article>
+          <article class="card"><div class="icon">⌘</div><h3>Multithreaded processing</h3><p>Explore effective use of available CPU resources while protecting correctness.</p></article>
         </div>
-        <div class="cards">
-          <article class="card reveal"><div class="icon">↯</div><h3>Performance-first</h3><p>Prioritizing efficient execution and responsive server behaviour over strict feature-for-feature parity.</p></article>
-          <article class="card reveal"><div class="icon">◎</div><h3>Scalable architecture</h3><p>Designed with growth in mind, from smaller worlds to larger workloads.</p></article>
-          <article class="card reveal"><div class="icon">⌘</div><h3>Networking</h3><p>A core area of focus for efficient communication with Bedrock clients.</p></article>
-          <article class="card reveal"><div class="icon">▦</div><h3>Concurrency</h3><p>Exploring an architecture that can make effective use of available CPU resources.</p></article>
-          <article class="card reveal"><div class="icon">◌</div><h3>Resource efficiency</h3><p>Keeping memory and runtime overhead in mind as features and workloads grow.</p></article>
-          <article class="card reveal"><div class="icon">⌁</div><h3>Extensibility</h3><p>Plugin and API capabilities are part of the intended project direction.</p></article>
-          <article class="card reveal"><div class="icon">◇</div><h3>Bedrock experience</h3><p>A close resemblance to the familiar Bedrock experience, with pragmatic compatibility choices.</p></article>
-          <article class="card reveal"><div class="icon">＋</div><h3>Room to evolve</h3><p>Optional systems and features can grow around the needs of the core server.</p></article>
-        </div>
+        <p class="note">All items above are development priorities. Specific implementation and measured results will be published when verified.</p>
+        <div class="pager"><button data-prev="philosophy">← Philosophy</button><button data-next="architecture">Architecture →</button></div>
       </div>
     </section>
 
-    <section id="technology" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(255,255,255,.015)">
+    <section class="page" id="page-architecture" data-title="Architecture">
       <div class="wrap">
-        <div class="section-head reveal">
-          <div><div class="kicker">03 / Technology</div><h2>Two languages.<br>One direction.</h2></div>
-          <p>The project uses Go and Python. Their specific responsibilities can be documented here once the architecture is finalized.</p>
+        <div class="page-head"><div class="kicker">04 / Technology & extensibility</div><h2>Deep core.<br><span class="silver">Flexible surface.</span></h2><p class="page-intro">TentaclesMC uses Go and Python with intentionally different responsibilities. The core is built for the work that needs to be close to the metal; Python gives the wider project room to move.</p></div>
+        <div class="stack-grid">
+          <div class="stack-card core"><div class="kicker">The deep core</div><div class="lang">Go<span style="color:#777">.</span></div><p>Go sits at the heart of the server: the deep core responsible for the critical runtime and performance-sensitive foundations.</p><small>Core server layer</small></div>
+          <div class="stack-card"><div class="kicker">The wider ecosystem</div><div class="lang">Python<span style="color:#777">.</span></div><p>Python handles the rest of the project for now, including the current direction for scripting and plugin development.</p><small>Tooling / plugins / supporting systems</small></div>
         </div>
-        <div class="stack">
-          <div class="stack-card reveal"><div class="lang">Go<span style="color:#777">.</span></div><p>Part of the core technology stack.</p><small>Core language</small></div>
-          <div class="stack-card reveal"><div class="lang">Python<span style="color:#777">.</span></div><p>Part of the project technology stack.</p><small>Supporting language</small></div>
-        </div>
+        <div class="cta"><div class="kicker">Extensibility direction</div><h2>Build beyond<br>the default.</h2><p>Python is the current plugin and scripting direction. The exact API surface and compatibility guarantees can be documented as they become concrete.</p></div>
+        <div class="pager"><button data-prev="features">← Capabilities</button><button data-next="roadmap">Roadmap →</button></div>
       </div>
     </section>
 
-    <section id="roadmap">
+    <section class="page" id="page-roadmap" data-title="Roadmap">
       <div class="wrap">
-        <div class="section-head reveal">
-          <div><div class="kicker">04 / Development</div><h2>Work in progress.</h2></div>
-          <p>Project status will be updated as milestones become concrete. No fabricated release dates or benchmark numbers.</p>
+        <div class="page-head"><div class="kicker">05 / Development</div><h2>Measured progress.<br><span class="silver">No imaginary numbers.</span></h2><p class="page-intro">The roadmap below is a planning outline. Milestone states and release dates should be updated as the implementation is confirmed.</p></div>
+        <div class="roadmap">
+          <div class="roadmap-row"><strong>Core runtime</strong><span>Go server foundations and runtime architecture.</span><span class="status">Planning</span></div>
+          <div class="roadmap-row"><strong>Networking</strong><span>Bedrock client communication and connection handling.</span><span class="status">Planning</span></div>
+          <div class="roadmap-row"><strong>World simulation</strong><span>Chunk, entity and world update systems.</span><span class="status">Planning</span></div>
+          <div class="roadmap-row"><strong>Python extension layer</strong><span>Plugin and scripting experience for server developers.</span><span class="status">Direction set</span></div>
+          <div class="roadmap-row"><strong>Performance validation</strong><span>Repeatable tests for CPU, memory, players, entities and chunk workloads.</span><span class="status">Planned</span></div>
         </div>
-        <div class="roadmap reveal">
-          <div class="roadmap-row"><strong>Core server</strong><span>Foundational server architecture and runtime.</span><span class="status">To be updated</span></div>
-          <div class="roadmap-row"><strong>Networking</strong><span>Client communication and connection handling.</span><span class="status">To be updated</span></div>
-          <div class="roadmap-row"><strong>World & entities</strong><span>World simulation and entity systems.</span><span class="status">To be updated</span></div>
-          <div class="roadmap-row"><strong>Extensibility</strong><span>Plugin and API direction.</span><span class="status">To be updated</span></div>
-        </div>
+        <p class="note">No release date or benchmark is claimed here. Replace these planning labels with verified project status as development advances.</p>
+        <div class="pager"><button data-prev="architecture">← Architecture</button><button data-next="faq">FAQ →</button></div>
       </div>
     </section>
 
-    <section id="faq">
+    <section class="page" id="page-faq" data-title="FAQ">
       <div class="wrap">
-        <div class="section-head reveal" style="justify-content:center;text-align:center">
-          <div><div class="kicker">05 / FAQ</div><h2>Questions, eventually answered.</h2></div>
+        <div class="page-head"><div class="kicker">06 / Frequently asked</div><h2>Fair questions.<br><span class="silver">Clear answers.</span></h2><p class="page-intro">A quick overview of what TentaclesMC is trying to be, and what it is not promising yet.</p></div>
+        <div class="faq">
+          <details><summary>What is TentaclesMC?</summary><p>TentaclesMC is performance- and scalability-focused Minecraft Bedrock server software, built around a Go core with Python handling the wider project.</p></details>
+          <details><summary>Is it a 1:1 Bedrock recreation?</summary><p>No. It aims for a close resemblance rather than exact parity at any cost. Some mechanics may be adjusted when there is a worthwhile performance benefit.</p></details>
+          <details><summary>What are the main performance priorities?</summary><p>Low CPU overhead, low memory usage, larger player and entity workloads, efficient chunk loading and effective multithreaded processing.</p></details>
+          <details><summary>What does Go handle?</summary><p>Go is intended for the deep core and performance-sensitive server foundations.</p></details>
+          <details><summary>What does Python handle?</summary><p>Python handles the rest of the project for now, including the current plugin and scripting direction.</p></details>
+          <details><summary>Is it production-ready?</summary><p>Release maturity has not been specified. This site will need an updated status once a public build and support policy are available.</p></details>
+          <details><summary>Where can I get the source code?</summary><p>The official repository link has not been supplied yet. Add it to the GitHub buttons in this page when it is ready.</p></details>
         </div>
-        <div class="faq reveal">
-          <details><summary>What is TentaclesMC?</summary><p>TentaclesMC is a Minecraft Bedrock server software project focused on performance and scalability, with a pragmatic approach to compatibility.</p></details>
-          <details><summary>Is it a 1:1 Bedrock server recreation?</summary><p>No. The project prioritizes performance and aims for a close resemblance to the Bedrock experience rather than exact parity at any cost.</p></details>
-          <details><summary>What languages does it use?</summary><p>The project uses Go and Python. More detail about their respective roles will be published as the architecture is documented.</p></details>
-          <details><summary>Is it ready for production?</summary><p>Project maturity and release status have not been provided yet. Check back for confirmed development updates.</p></details>
-          <details><summary>Where can I follow development?</summary><p>Add the official GitHub repository and community links here once they are available.</p></details>
-        </div>
-      </div>
-    </section>
-
-    <section style="padding-top:20px">
-      <div class="wrap">
-        <div class="cta reveal">
-          <div class="kicker">The project is taking shape</div>
-          <h2>Less overhead.<br>More possibility.</h2>
-          <p>TentaclesMC is being built around performance-first thinking for Minecraft Bedrock server software.</p>
-          <a class="button primary" href="https://github.com/" target="_blank" rel="noreferrer">View on GitHub ↗</a>
-        </div>
+        <div class="cta"><div class="kicker">TentaclesMC</div><h2>Bedrock,<br><span class="silver">re-engineered.</span></h2><p>Performance-first thinking for the next generation of Bedrock server software.</p><a class="btn primary" href="#home" data-go="home">Back to overview ↑</a></div>
+        <div class="pager"><button data-prev="roadmap">← Roadmap</button><button data-next="home">Back to overview →</button></div>
       </div>
     </section>
   </main>
 
-  <footer>
-    <div class="wrap foot">
-      <div>© <span id="year"></span> TentaclesMC. Independent project.</div>
-      <div class="foot-links"><a href="#top">Back to top ↑</a><a href="#faq">FAQ</a></div>
-    </div>
-  </footer>
+  <footer><div class="wrap foot"><div>© <span id="year"></span> TentaclesMC. Independent project.</div><div class="foot-links"><a href="#home" data-go="home">Overview</a><a href="#faq" data-go="faq">FAQ</a></div></div></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
-    document.getElementById("year").textContent = new Date().getFullYear();
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+    const pages = ['home','philosophy','features','architecture','roadmap','faq'];
+    const menu = document.getElementById('menuOverlay');
+    const menuButton = document.getElementById('menuButton');
+    const topbar = document.getElementById('topbar');
+    const links = [...document.querySelectorAll('.menu-link')];
+    let currentPage = 'home';
+    function closeMenu(){menu.classList.remove('open');menu.setAttribute('aria-hidden','true');menuButton.setAttribute('aria-expanded','false');menuButton.setAttribute('aria-label','Open navigation menu');document.body.classList.remove('menu-open')}
+    function openMenu(){menu.classList.add('open');menu.setAttribute('aria-hidden','false');menuButton.setAttribute('aria-expanded','true');menuButton.setAttribute('aria-label','Close navigation menu');document.body.classList.add('menu-open')}
+    menuButton.addEventListener('click',()=>menu.classList.contains('open')?closeMenu():openMenu());
+    menu.addEventListener('click',e=>{if(e.target===menu)closeMenu()});
+    function showPage(name,updateHash=true){
+      if(!pages.includes(name)) name='home';
+      document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));
+      links.forEach(a=>a.classList.toggle('active',a.dataset.page===name));
+      currentPage=name;closeMenu();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+      if(updateHash && location.hash!=='#'+name) history.pushState({page:name},'', '#'+name);
+      document.title=(name==='home'?'TentaclesMC':document.querySelector('#page-'+name).dataset.title+' — TentaclesMC')+' | Bedrock, re-engineered.';
+    }
+    links.forEach(a=>a.addEventListener('click',e=>{e.preventDefault();showPage(a.dataset.page)}));
+    document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();showPage(a.dataset.go)}));
+    document.querySelectorAll('[data-prev],[data-next]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.next||b.dataset.prev)));
+    window.addEventListener('popstate',()=>showPage(location.hash.slice(1)||'home',false));
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();if((e.key==='m'||e.key==='M')&&!e.ctrlKey&&!e.metaKey&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName))menu.classList.contains('open')?closeMenu():openMenu()});
+    if(location.hash) showPage(location.hash.slice(1),false);
+    document.getElementById('year').textContent=new Date().getFullYear();
+    window.addEventListener('scroll',()=>topbar.classList.toggle('scrolled',window.scrollY>12),{passive:true});
+    const ambient=document.querySelector('.ambient');
+    window.addEventListener('pointermove',e=>{ambient.style.setProperty('--mx',(e.clientX/window.innerWidth*100)+'%');ambient.style.setProperty('--my',(e.clientY/window.innerHeight*100)+'%')},{passive:true});
+    // Lightweight ambient particles; capped and disabled for reduced-motion users.
+    const canvas=document.getElementById('fx-canvas'),ctx=canvas.getContext('2d');
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let particles=[],w=0,h=0,dpr=1;
+    function resize(){dpr=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);const count=Math.min(48,Math.floor(w/27));particles=Array.from({length:count},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.3+.25,a:Math.random()*.42+.08,s:Math.random()*.18+.035,dx:(Math.random()-.5)*.12}))}
+    function draw(){ctx.clearRect(0,0,w,h);for(const p of particles){p.y-=p.s;p.x+=p.dx;if(p.y<-5){p.y=h+5;p.x=Math.random()*w}if(p.x<-5)p.x=w+5;if(p.x>w+5)p.x=-5;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${p.a})`;ctx.shadowBlur=8;ctx.shadowColor='rgba(255,255,255,.45)';ctx.fill()}ctx.shadowBlur=0;if(!reduce)requestAnimationFrame(draw)}
+    if(!reduce){resize();draw();addEventListener('resize',resize,{passive:true})}
   </script>
 </body>
 </html>
